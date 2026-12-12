@@ -1,12 +1,14 @@
 # 云桥使用指南
 
+[源码仓库](https://github.com/myczh-1/cindy-cloud-bridge) · [权限与数据流](https://github.com/myczh-1/cindy-cloud-bridge/blob/v1.3.1/SECURITY.md) · [许可条款](https://github.com/myczh-1/cindy-cloud-bridge/blob/v1.3.1/LICENSE)
+
 云桥让 Gemini 和 ChatGPT 连接到运行 Cindy 的电脑。你在云端讨论方案，由 Cindy 在独立会话中执行任务，云端可以继续审查结果。
 
 **升级说明**　从 1.2 升级时，云桥会在首次启动时读取仍保留的配置与配对。若旧数据已被系统清理，需重新配置。1.1.2 及更早版本的授权不能沿用，升级后请重新配对。
 
 ## 第一次使用
 
-1. **安装插件。** 在运行项目的电脑上打开 Cindy 0.1.174 或更高版本。在插件管理中导入随包的 `cloud-bridge-1.3.0.cindy`，核对名称「云桥」和 ID `cloud-bridge`，查看权限后启用。
+1. **安装插件。** 在运行项目的电脑上打开 Cindy 0.1.174 或更高版本。在插件管理中导入随包的 `cloud-bridge-1.3.1.cindy`，核对名称「云桥」和 ID `cloud-bridge`，查看权限后启用。
 2. **让 Cindy 帮你配置。** 在这台电脑的 Cindy 里新建一个空对话，附上《云桥使用指南.md》，发送下面这句话。
 
 > 请按这份指南帮我配置云桥并连接我选定的云端客户端。先检查本机环境，保留已有设置。需要选择连接方式、输入密钥或授权时再让我操作。不要在聊天中显示密钥。

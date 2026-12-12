@@ -10,11 +10,12 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
    if(!['panel.html','panel.js','clients.js','settings.html','settings.js','panel.css'].includes(name))return r.abort();
    return r.fulfill({path:'plugin/'+name});
  });
- await p.addInitScript(()=>{
+ await p.addInitScript(version=>{
+ window.pluginVersion=version;
  window.fetch=async()=>({ok:true});
- const status={version:'1.3.0',clients:[{name:'Gemini',mode:'execute',id:'cloud-bridge'},{name:'ChatGPT',id:'cloud-bridge-chatgpt',mode:'discuss'}],config:{tunnel:{mode:'named',hostname:'test.example.org'},allowedRoots:[]},tunnel:{status:'retrying',retryAt:Date.now()+2000,retryCount:2}};
+ const status={version:window.pluginVersion,clients:[{name:'Gemini',mode:'execute',id:'cloud-bridge'},{name:'ChatGPT',id:'cloud-bridge-chatgpt',mode:'discuss'}],config:{tunnel:{mode:'named',hostname:'test.example.org'},allowedRoots:[]},tunnel:{status:'retrying',retryAt:Date.now()+2000,retryCount:2}};
  window.BroadcastChannel=class{postMessage(m){this.onmessage({data:{type:'bridge/reply',ok:true,reqId:m.reqId,data:{status,sessions:[],pending:[],projects:[]}}})}}
- });
+ },require('../plugin/ghost.json').version);
  for(const view of ['settings','panel']){
  await p.goto('https://ui.invalid/'+view+'.html');
  await p.waitForSelector('.client',{timeout:3000});

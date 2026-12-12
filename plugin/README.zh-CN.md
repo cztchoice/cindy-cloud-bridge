@@ -1,7 +1,8 @@
 # 云桥
 
-把本机 Cindy 的工作区与会话通过 **MCP（Streamable HTTP）** 暴露给云端助手（Gemini、ChatGPT），
-让云端负责拆解与审查，本机负责真实执行。
+在 Gemini 或 ChatGPT 中讨论方案，让本机 Cindy 在独立会话中执行。你可以共享已有项目、查看代码改动，也可以沿用原任务继续修改。
+
+[GitHub 仓库](https://github.com/myczh-1/cindy-cloud-bridge) · [使用指南](https://github.com/myczh-1/cindy-cloud-bridge/blob/v1.3.1/docs/guide.md) · [安全说明](https://github.com/myczh-1/cindy-cloud-bridge/blob/v1.3.1/SECURITY.md) · [许可条款](https://github.com/myczh-1/cindy-cloud-bridge/blob/v1.3.1/LICENSE)
 
 首次安装仅监听本机。新任务默认 Ask，模型沿用 Cindy。文件写入、目录、会话和公网通道默认关闭。升级保留原设置。
 
@@ -107,3 +108,7 @@
 - **云端报 E_PERM**：去设置页「待授权目录」点允许，或把该目录对应的 Cindy 项目加入白名单。
 - **通道连不上**：设置页点「保存并重连通道」看返回的错误；named 模式检查 token 与 Public Hostname 是否指向 `127.0.0.1:8788`。
 - **重启后地址变了**：quick 模式固有行为，换 named 模式即可。
+
+## 使用许可
+
+Copyright 2026 myczh-1。云桥采用 Apache License 2.0 加 Commons Clause 1.0。允许个人使用、组织内部使用、修改和按条款免费分享。未经另行授权，不得向第三方有偿提供价值全部或主要来自云桥功能的产品或服务。分发时请保留许可和署名。完整条款见包内 `LICENSE.txt`。

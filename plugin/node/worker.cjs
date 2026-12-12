@@ -22,7 +22,7 @@ const { spawn, execFileSync } = require('node:child_process');
 const readline = require('node:readline');
 
 const PLUGIN_ID = 'cloud-bridge';
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const HOST = '127.0.0.1';
 const PROTOCOL_VERSION = '2025-06-18';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
