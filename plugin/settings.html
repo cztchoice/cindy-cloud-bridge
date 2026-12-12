@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="/panel.css" />
+<body style="margin:0;padding:12px">
+  <div class="wrap">
+    <div class="card">
+      <div class="row"><strong>公网通道</strong><span class="grow"></span><span class="muted" id="connection"></span></div>
+      <div class="row">
+        <label for="tunnelMode" class="muted">连接方式</label>
+        <select id="tunnelMode" class="input grow">
+          <option value="named">固定域名 · named</option>
+          <option value="quick">临时地址 · quick</option>
+          <option value="external">自行转发 · external</option>
+        </select>
+      </div>
+      <div id="domainRow" class="row" hidden>
+        <label for="hostname" class="muted">公网域名</label>
+        <input id="hostname" class="input mono grow" placeholder="mcp.example.com" />
+      </div>
+      <div id="tokenRow" class="row" hidden>
+        <label for="tunnelToken" class="muted">隧道 Token</label>
+        <input id="tunnelToken" class="input mono grow" type="password" autocomplete="off" />
+      </div>
+      <p class="hint" id="modeHint"></p>
+      <div class="row">
+        <button id="applyTunnel" class="btn small">保存并重连通道</button>
+        <a id="cloudLink" class="muted" href="https://one.dash.cloudflare.com" hidden>Cloudflare Zero Trust ↗</a>
+      </div>
+      <div class="hint" id="tunnelHint" role="status"></div>
+    </div>
+    <div id="clients" class="wrap"></div>
+    <div class="card">
+      <div class="row"><span class="strong">访问控制</span></div>
+      <label class="row">
+        <input type="checkbox" id="enableWrite" />
+        <span>允许云端写入白名单目录内的文件</span>
+      </label>
+      <div class="row">
+        <span class="muted">已授权目录</span>
+        <span class="grow"></span>
+        <span class="muted">文件写入仅限此白名单</span>
+      </div>
+      <div id="rootList" class="sessions"></div>
+      <div class="row">
+        <span class="muted" style="width:88px">手动加目录</span>
+        <input id="manualRoot" class="input mono" style="flex:1" placeholder="目录的绝对路径" />
+        <button id="addRoot" class="btn ghost small">加入</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="strong">待授权目录</span>
+        <span class="grow"></span>
+        <button id="reloadPending" class="btn ghost small">刷新</button>
+      </div>
+      <p class="muted" style="margin:4px 0 8px">云端访问白名单外目录时会在这里排队，点「允许」即可放行，无需手打路径。</p>
+      <div id="pendingList" class="sessions"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="strong">Cindy 项目</span>
+        <span class="grow"></span>
+        <button id="reloadProjects" class="btn ghost small">刷新</button>
+      </div>
+      <p class="muted" style="margin:4px 0 8px">同目录的对话共享设置立即生效。单独设置的对话优先。</p>
+      <div id="projectList" class="sessions"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="strong">会话授权</span>
+        <span class="grow"></span>
+        <button id="reloadSessions" class="btn ghost small">刷新列表</button>
+      </div>
+      <p class="muted" style="margin:4px 0 8px">参与讨论可读代码，协同执行可追加指令。恢复默认后跟随项目。</p>
+      <div id="sessionList" class="sessions"></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="strong">派活</span><span class="muted">模型留空沿用 Cindy 设置</span></div>
+      <div class="row">
+        <span class="muted" style="width:88px">权限档</span>
+        <select id="permissionMode" class="input">
+          <option value="ask">ask · 每步确认</option>
+          <option value="auto">auto · 自动审批</option>
+          <option value="bypassPermissions">bypassPermissions · 完全访问</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="muted" style="width:88px">引擎 / 来源</span>
+        <input id="modelAgent" class="input mono" style="width:90px" placeholder="pi" />
+        <input id="modelProvider" class="input mono" style="flex:1" placeholder="provider id" />
+      </div>
+      <div class="row">
+        <span class="muted" style="width:88px">模型 / 推理档</span>
+        <input id="modelName" class="input mono" style="flex:1" placeholder="模型 id" />
+        <input id="modelEffort" class="input mono" style="width:80px" placeholder="low" />
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="save" class="btn">保存写入与派活设置</button>
+      <button id="reload" class="btn ghost">重新读取</button>
+      <span id="hint" class="muted"></span>
+    </div>
+  </div>
+  <script src="/clients.js"></script>
+  <script src="/settings.js"></script>
+</body>

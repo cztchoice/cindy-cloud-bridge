@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="/panel.css" />
+<body style="margin:0;padding:12px">
+  <div class="wrap">
+    <div class="head">
+      <span id="dot" class="dot idle"></span>
+      <span class="title">云桥</span>
+      <span id="ver" class="muted"></span>
+      <span class="grow"></span>
+      <button id="refresh" class="btn ghost">刷新</button>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="muted">公网地址</span>
+        <span class="grow"></span>
+        <button id="copy" class="btn ghost small">复制 MCP 地址</button>
+      </div>
+      <div id="publicUrl" class="mono strong">—</div>
+      <div class="row tight">
+        <span id="tunnelState" class="tag">通道未启动</span>
+        <span class="grow"></span>
+        <button id="tunnelStart" class="btn small">启动通道</button>
+        <button id="tunnelStop" class="btn ghost small">关闭</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="muted">本地监听</span>
+        <span class="grow"></span>
+        <span id="listen" class="mono">—</span>
+      </div>
+      <div class="row">
+        <span class="muted">请求 / 鉴权失败</span>
+        <span class="grow"></span>
+        <span id="counters" class="mono">—</span>
+      </div>
+      <div class="row">
+        <span class="muted">白名单目录 · 可写</span>
+        <span class="grow"></span>
+        <span id="policy" class="mono">—</span>
+      </div>
+    </div>
+
+    <div id="clients" class="wrap"></div>
+    <div class="card">
+      <div class="row"><span class="muted">最近调用</span></div>
+      <div id="audit" class="audit"></div>
+    </div>
+
+    <p class="hint">在客户端选择 OAuth，使用对应的 ID 和密钥。项目共享范围由云桥设置决定。</p>
+  </div>
+  <script src="/clients.js"></script>
+  <script src="/panel.js"></script>
+</body>

@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 3,
+  "minCindyVersion": "0.1.174",
+  "id": "cloud-bridge",
+  "name": "云桥",
+  "description": "将 Gemini 和 ChatGPT 接到 Cindy，读取共享项目、讨论代码、派发及续接任务。",
+  "whenToUse": "把当前对话或项目共享给Gemini、ChatGPT、参与讨论、协同执行、取消共享、管理云桥任务及 MCP 连接。",
+  "version": "1.3.0",
+  "releaseNotes": "托管通道异常退出后自动重连，手动关闭后保持关闭。保留 1.2 的配对和授权设置，避免系统清理临时文件造成丢失。面板显示重连状态，设置页按连接方式显示所需选项。",
+  "entry": "main.js",
+  "command": "云桥",
+  "tools": [
+    {
+      "name": "bridge_share",
+      "description": "用户要求共享或撤销时操作当前对话，默认 discuss 参与讨论，chat 仅读聊天，execute 允许派活，off 取消并排除，inherit 恢复继承，status 查看。project 限同工作目录，future 需明确选择。仅本地管理。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "status",
+              "chat",
+              "discuss",
+              "execute",
+              "off",
+              "inherit"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "session",
+              "project"
+            ]
+          },
+          "future": {
+            "type": "boolean"
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          }
+        }
+      }
+    },
+    {
+      "name": "bridge_probe",
+      "description": "查看 云桥的服务状态：监听、请求数、鉴权失败数、白名单目录与隧道状态。",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "bridge_config",
+      "description": "管理本地云桥配置。rotate_token 仅在用户明确要求时重置指定客户端的 OAuth 密钥并撤销其连接。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "动作",
+            "description": "status 查看配置，set 设置，rotate_token 轮换指定客户端密钥。",
+            "enum": [
+              "status",
+              "set",
+              "rotate_token"
+            ]
+          },
+          "roots": {
+            "type": "array",
+            "title": "白名单目录",
+            "description": "set 时生效：允许云端访问的绝对路径列表，会整体替换现有白名单。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enableWrite": {
+            "type": "boolean",
+            "title": "允许写入",
+            "description": "set 时生效：是否允许云端写入白名单目录内的文件。"
+          },
+          "maxDiffChars": {
+            "type": "number",
+            "title": "diff 字符上限",
+            "description": "set 时生效：单次 get_diff 返回的最大字符数。"
+          },
+          "sessions": {
+            "type": "array",
+            "title": "会话读取白名单",
+            "description": "set 时生效：允许云端读取上下文的 session_id 列表。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "taskPermissionMode": {
+            "type": "string",
+            "title": "派活权限档",
+            "enum": [
+              "ask",
+              "auto",
+              "bypassPermissions"
+            ],
+            "description": "set 时生效：云端派活默认使用的权限档，默认 ask。"
+          },
+          "modelRoute": {
+            "type": "object",
+            "title": "派活模型路线",
+            "description": "set 时生效：{agentKind, providerId, model, effort, fastMode}，派活任务使用该路线。",
+            "properties": {
+              "agentKind": {
+                "type": "string"
+              },
+              "providerId": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "effort": {
+                "type": "string"
+              },
+              "fastMode": {
+                "type": "boolean"
+              }
+            }
+          },
+          "writableSessions": {
+            "type": "array",
+            "title": "接管白名单",
+            "items": {
+              "type": "string"
+            },
+            "description": "set 时生效：允许云端通过 send_to_session 追加指令的 session_id 列表（高风险）。"
+          },
+          "client_id": {
+            "type": "string",
+            "enum": [
+              "cloud-bridge",
+              "cloud-bridge-chatgpt"
+            ],
+            "description": "轮换目标，默认 Gemini。"
+          }
+        }
+      }
+    },
+    {
+      "name": "bridge_tunnel",
+      "description": "启停或查看公网通道；start 会返回公网 HTTPS 地址并做一次全链路自检。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "动作",
+            "description": "status 查看；start 建立通道；stop 关闭；verify 对公网地址自检。",
+            "enum": [
+              "status",
+              "start",
+              "stop",
+              "verify",
+              "configure"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "title": "隧道模式",
+            "description": "quick 临时测试，named 固定域名，external 使用已有 HTTPS 入口。",
+            "enum": [
+              "named",
+              "quick",
+              "external"
+            ]
+          },
+          "hostname": {
+            "type": "string",
+            "title": "公网域名",
+            "description": "named 模式下使用的域名，省略则用插件默认值。"
+          },
+          "tunnelId": {
+            "type": "string",
+            "title": "隧道 ID",
+            "description": "named 模式的本地凭据方式：cloudflared 隧道 UUID"
+          },
+          "credentialsFile": {
+            "type": "string",
+            "title": "凭据文件",
+            "description": "该隧道的 credentials json 绝对路径"
+          },
+          "publicUrl": {
+            "type": "string",
+            "title": "公网地址",
+            "description": "external 模式要探测的 HTTPS 地址"
+          },
+          "autoStart": {
+            "type": "boolean",
+            "title": "自启",
+            "description": "是否随插件启动自动连接"
+          }
+        }
+      }
+    },
+    {
+      "name": "bridge_mcp_call",
+      "description": "调用云桥的 MCP 工具，包括 list_projects、get_project_context、search_context、continue_task、archive_task。归档、派活及写入需用户明确要求。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "工具名",
+            "description": "get_diff / read_file / list_dir / write_file / get_tunnel_status"
+          },
+          "arguments": {
+            "type": "object",
+            "title": "参数",
+            "description": "按该 MCP 工具的入参传对象。"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "bridge_host_probe",
+      "description": "验证插件 Node worker 能否直接调用宿主工具（list_sessions），并返回一条真实会话样本。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "title": "条数",
+            "description": "默认 3"
+          }
+        }
+      }
+    },
+    {
+      "name": "bridge_session",
+      "description": "会话能力自测：列出本机会话，或按 session_id 读取上下文（需先在白名单里勾选）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "动作",
+            "enum": [
+              "list",
+              "context",
+              "allow",
+              "allow_write"
+            ],
+            "description": "list 列出；context 读上下文；allow 先把会话加入读取白名单"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "会话 ID"
+          },
+          "limit": {
+            "type": "number",
+            "title": "条数",
+            "description": "context 模式下读取的消息条数，默认 20"
+          },
+          "order": {
+            "type": "string",
+            "title": "顺序",
+            "enum": [
+              "desc",
+              "asc"
+            ],
+            "description": "context 模式排序，默认 desc（最新在前）"
+          }
+        }
+      }
+    },
+    {
+      "name": "bridge_task",
+      "description": "新建云桥任务，或传 task_id 续发到原任务，查询结果或取消。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "动作",
+            "enum": [
+              "dispatch",
+              "status",
+              "cancel",
+              "send_to_session"
+            ],
+            "description": "dispatch 派活；status 查状态；cancel 取消"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "任务内容",
+            "description": "dispatch 时必填"
+          },
+          "title": {
+            "type": "string",
+            "title": "标题"
+          },
+          "task_id": {
+            "type": "string",
+            "title": "任务 ID"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "运行 ID"
+          },
+          "limit": {
+            "type": "number",
+            "title": "消息条数"
+          },
+          "permission_mode": {
+            "type": "string",
+            "title": "权限档",
+            "enum": [
+              "ask",
+              "auto",
+              "bypassPermissions"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "要发进会话的原文"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "目标会话 ID"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "bridge_roots",
+      "description": "管理云端可访问的目录：查看白名单与待批准请求、批准/忽略请求、列出 Cindy 项目并授权。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "动作",
+            "enum": [
+              "list",
+              "approve",
+              "dismiss",
+              "revoke",
+              "projects",
+              "allow_project"
+            ],
+            "description": "list 查看；approve/dismiss 处理待批准；revoke 撤销；projects 列出项目；allow_project 授权某个项目目录"
+          },
+          "id": {
+            "type": "string",
+            "title": "待批准请求 ID"
+          },
+          "path": {
+            "type": "string",
+            "title": "目录路径"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  ],
+  "node": {
+    "entry": "node/worker.cjs",
+    "protocol": "json-rpc-stdio",
+    "lifecycle": "resident",
+    "secretBindings": [
+      {
+        "key": "tunnel_token",
+        "label": "Cloudflare Tunnel Token",
+        "methods": [
+          "tunnel/configure"
+        ],
+        "hint": "在 Cloudflare Zero Trust → Networks → Tunnels 创建隧道后复制的 token（含 ingress 指向 http://127.0.0.1:8788）",
+        "url": "https://one.dash.cloudflare.com"
+      }
+    ]
+  },
+  "agent": {
+    "tasks": true,
+    "hostTools": [
+      "history",
+      "handoff",
+      "control"
+    ]
+  },
+  "launch": "resident",
+  "settingsHtml": "settings.html",
+  "settingsHeight": 480,
+  "panel": {
+    "title": "云桥",
+    "html": "panel.html",
+    "position": "right"
+  },
+  "readme": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "sessionContext": true,
+  "form": true,
+  "mcpApps": {
+    "host": {
+      "contributions": [
+        {
+          "id": "share",
+          "position": "session.menu",
+          "title": "共享给云端",
+          "tool": "bridge_share"
+        }
+      ]
+    }
+  }
+}
